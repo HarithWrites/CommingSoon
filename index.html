@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Coming Soon</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ============ THEME CONFIG ============ */
+:root {
+  --bg1:#050014;
+  --bg2:#1b0034;
+  --accent:#00fff0;
+}
+
+/* ============ ANIMATIONS ============ */
+@keyframes bgMove {
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+@keyframes glow {
+  0%{box-shadow:0 0 10px var(--accent)}
+  50%{box-shadow:0 0 30px var(--accent)}
+  100%{box-shadow:0 0 10px var(--accent)}
+}
+@keyframes reveal {
+  from{opacity:0;transform:scale(1.15)}
+  to{opacity:1;transform:scale(1)}
+}
+
+/* ============ BASE ============ */
+* { box-sizing:border-box; font-family:Segoe UI,system-ui; }
+
+body {
+  margin:0;
+  height:100vh;
+  background:linear-gradient(-45deg,var(--bg1),var(--bg2));
+  background-size:400% 400%;
+  animation:bgMove 15s infinite;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  color:#fff;
+  overflow:hidden;
+}
+
+/* ============ UI ============ */
+.container {
+  width:90%;
+  max-width:540px;
+  padding:50px;
+  background:rgba(0,0,0,0.55);
+  backdrop-filter:blur(25px);
+  border-radius:26px;
+  text-align:center;
+  animation:reveal 2s ease forwards;
+}
+
+/* Netflix-style title */
+.title span {
+  font-size:3rem;
+  display:inline-block;
+  opacity:0;
+  animation:reveal .6s forwards;
+  animation-delay:calc(var(--i)*0.08s);
+}
+
+/* Custom text */
+.custom-text {
+  margin:25px 0;
+  animation:reveal 2s ease forwards;
+}
+.custom-text h3 {
+  margin-bottom:8px;
+  color:var(--accent);
+  letter-spacing:1px;
+}
+.custom-text p {
+  opacity:0.85;
+  line-height:1.6;
+  font-size:0.95rem;
+}
+
+/* Timer */
+.timer {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin:30px 0;
+}
+.box {
+  padding:18px 10px;
+  border-radius:14px;
+  background:rgba(255,255,255,0.1);
+  animation:glow 3s infinite;
+}
+
+/* Inputs & button */
+input {
+  width:100%;
+  padding:14px;
+  border-radius:30px;
+  border:none;
+  text-align:center;
+  font-size:1rem;
+  margin-bottom:10px;
+}
+button {
+  padding:16px 40px;
+  border-radius:40px;
+  border:none;
+  font-size:1.1rem;
+  background:#555;
+  color:white;
+  cursor:not-allowed;
+}
+button.active {
+  background:linear-gradient(45deg,var(--accent),#00ff88);
+  cursor:pointer;
+  animation:glow 1.5s infinite;
+}
+
+/* Effects */
+canvas {
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" src="https://assets.mixkit.co/music/preview/mixkit-cinematic-epic-score-191.mp3" loop></audio>
+<canvas id="fx"></canvas>
+
+<div class="container">
+
+  <!-- TITLE -->
+  <div class="title">
+    <span style="--i:1">C</span><span style="--i:2">O</span><span style="--i:3">M</span>
+    <span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">G</span>
+    <span style="--i:7">&nbsp;</span>
+    <span style="--i:8">S</span><span style="--i:9">O</span><span style="--i:10">O</span><span style="--i:11">N</span>
+  </div>
+
+  <!-- ✅ YOUR CUSTOM TEXT -->
+  <div class="custom-text">
+    <h3>Almost There ✨</h3>
+    <p>
+    HarithWrites...But what is that, this time???....
+    
+      Something special for my dearest Rithu Papa is waiting on the other side.  
+      When the countdown ends, enter the secret code to unlock it.
+    </p>
+  </div>
+
+  <!-- TIMER -->
+  <div class="timer">
+    <div class="box"><h2 id="d">0</h2>DAYS</div>
+    <div class="box"><h2 id="h">0</h2>HOURS</div>
+    <div class="box"><h2 id="m">0</h2>MIN</div>
+    <div class="box"><h2 id="s">0</h2>SEC</div>
+  </div>
+
+  <!-- CODE INPUT -->
+  <input id="code" placeholder="Enter access code">
+  <div id="msg" style="height:20px"></div>
+
+  <!-- LAUNCH BUTTON -->
+  <button id="launch">SYSTEM LOCKED</button>
+
+</div>
+
+<script>
+/* ============ CONFIG ============ */
+const LAUNCH_TIME = new Date("2026-01-02T11:00:00").getTime();
+const SECRET_CODE = "RHLAUNCH2026";
+const LAUNCH_URL = "https://harithwrites.github.io/our-little-world/";
+
+/* ============ ELEMENTS ============ */
+const d=document.getElementById("d"),
+      h=document.getElementById("h"),
+      m=document.getElementById("m"),
+      s=document.getElementById("s"),
+      btn=document.getElementById("launch"),
+      input=document.getElementById("code"),
+      msg=document.getElementById("msg"),
+      audio=document.getElementById("music");
+
+/* ============ STATE ============ */
+let timeUnlocked=false;
+let codeUnlocked=false;
+
+/* ============ MUSIC FADE-IN ============ */
+document.body.addEventListener("click",()=>{
+  audio.volume=0;
+  audio.play();
+  let v=0;
+  const fade=setInterval(()=>{
+    v+=0.02;
+    audio.volume=v;
+    if(v>=1) clearInterval(fade);
+  },100);
+},{once:true});
+
+/* ============ TIMER LOGIC ============ */
+function updateTimer(){
+  const now=Date.now();
+  const diff=LAUNCH_TIME-now;
+
+  if(diff<=0){
+    timeUnlocked=true;
+    d.textContent=h.textContent=m.textContent=s.textContent=0;
+  } else {
+    d.textContent=Math.floor(diff/86400000);
+    h.textContent=Math.floor(diff/3600000)%24;
+    m.textContent=Math.floor(diff/60000)%60;
+    s.textContent=Math.floor(diff/1000)%60;
+  }
+  updateButton();
+}
+
+/* ============ CODE CHECK ============ */
+input.addEventListener("input",()=>{
+  if(input.value===SECRET_CODE){
+    codeUnlocked=true;
+    msg.textContent="Access granted";
+    msg.style.color="#00ff99";
+  } else {
+    codeUnlocked=false;
+    msg.textContent="Invalid code";
+    msg.style.color="#ff4d4d";
+  }
+  updateButton();
+});
+
+/* ============ BUTTON ENABLE ============ */
+function updateButton(){
+  if(timeUnlocked && codeUnlocked){
+    btn.classList.add("active");
+    btn.textContent="🚀 LAUNCH";
+    btn.onclick=launchFX;
+  }
+}
+
+/* ============ CONFETTI + NEW TAB ============ */
+function launchFX(){
+  const c=document.getElementById("fx"),
+        x=c.getContext("2d");
+  c.width=innerWidth;
+  c.height=innerHeight;
+
+  const p=[...Array(300)].map(()=>({
+    x:innerWidth/2,
+    y:innerHeight/2,
+    vx:(Math.random()-0.5)*8,
+    vy:(Math.random()-0.5)*8
+  }));
+
+  const anim=setInterval(()=>{
+    x.clearRect(0,0,c.width,c.height);
+    p.forEach(o=>{
+      o.x+=o.vx;
+      o.y+=o.vy;
+      x.fillStyle="white";
+      x.fillRect(o.x,o.y,3,3);
+    });
+  },16);
+
+  window.open(LAUNCH_URL,"_blank");
+  setTimeout(()=>clearInterval(anim),3000);
+}
+
+/* ============ INIT ============ */
+setInterval(updateTimer,1000);
+updateTimer();
+</script>
+
+</body>
+</html>
